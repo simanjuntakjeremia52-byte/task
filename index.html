@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OceanTask - To Do List & Project Planner</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-primary: #F0F8FF;
+      --bg-card: #FFFFFF;
+      --bg-secondary: #E3F2FD;
+      --text-primary: #0F2C59;
+      --text-secondary: #4A6B82;
+      --accent-blue: #0077B6;
+      --accent-light: #00B4D8;
+      --accent-hover: #03045E;
+      --border-color: #CAF0F8;
+      --shadow: 0 10px 25px rgba(0, 119, 182, 0.08);
+      --shadow-hover: 0 15px 30px rgba(0, 119, 182, 0.18);
+      
+      --priority-high: #FF4D4D;
+      --priority-med: #FFB703;
+      --priority-low: #2EC4B6;
+
+      --transition-standard: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0B192C;
+      --bg-card: #1E3E62;
+      --bg-secondary: #172554;
+      --text-primary: #F0F8FF;
+      --text-secondary: #90E0EF;
+      --accent-blue: #00B4D8;
+      --accent-light: #90E0EF;
+      --accent-hover: #CAF0F8;
+      --border-color: #233554;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      --shadow-hover: 0 15px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      transition: var(--transition-standard);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--bg-card);
+      padding: 20px 30px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      border: 1px solid var(--border-color);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand i {
+      font-size: 2rem;
+      color: var(--accent-blue);
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* BUTTONS */
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-secondary);
+      color: var(--accent-blue);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      background: var(--accent-blue);
+      color: #FFF;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #FFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: #FFE5E5;
+      color: var(--priority-high);
+    }
+
+    .btn-danger:hover {
+      background: var(--priority-high);
+      color: #FFF;
+    }
+
+    /* PROGRESS BAR & STATS CARD */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media(min-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-light), var(--accent-blue));
+      border-radius: 10px;
+    }
+
+    /* ADD TASK FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media(min-width: 768px) {
+      .form-grid {
+        grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      }
+    }
+
+    input, select {
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.2);
+    }
+
+    /* TOOLBAR CONTROL */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-tabs {
+      display: flex;
+      background: var(--bg-secondary);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-blue);
+      box-shadow: var(--shadow);
+    }
+
+    /* KANBAN / LIST COLUMNS */
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media(min-width: 992px) {
+      .board-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .column {
+      background: var(--bg-secondary);
+      padding: 20px;
+      border-radius: 16px;
+      min-height: 350px;
+      border: 2px dashed var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .column.drag-over {
+      background: rgba(0, 180, 216, 0.15);
+      border-color: var(--accent-blue);
+    }
+
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    /* TASK CARD */
+    .task-card {
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      border-left: 6px solid var(--accent-blue);
+    }
+
+    .task-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .task-card.priority-high { border-left-color: var(--priority-high); }
+    .task-card.priority-medium { border-left-color: var(--priority-med); }
+    .task-card.priority-low { border-left-color: var(--priority-low); }
+
+    .task-card.completed .task-title {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .task-header-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .task-title {
+      font-weight: 600;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-category { background: var(--bg-secondary); color: var(--accent-blue); }
+    .badge-high { background: #FFE5E5; color: var(--priority-high); }
+    .badge-medium { background: #FFF3D6; color: var(--priority-med); }
+    .badge-low { background: #E0F7F5; color: var(--priority-low); }
+
+    .due-tag {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .due-tag.warning {
+      color: var(--priority-high);
+      font-weight: 600;
+    }
+
+    /* SUBTASKS */
+    .subtask-box {
+      background: var(--bg-primary);
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .subtask-item.done {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .task-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 10px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 6px;
+      border-radius: 6px;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--accent-blue);
+      transform: scale(1.1);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      padding: 24px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* CHART CONTAINER */
+    .chart-box {
+      max-width: 320px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <i class="fa-solid fa-water"></i>
+        <h1>Reminder Your Task by Jeremia</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="toggleTheme()" id="themeBtn"><i class="fa-solid fa-moon"></i> Theme</button>
+        <button class="btn" onclick="undo()" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+        <button class="btn" onclick="redo()" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+        <button class="btn" onclick="exportJSON()"><i class="fa-solid fa-download"></i> Ekspor</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()"><i class="fa-solid fa-upload"></i> Impor</button>
+        <input type="file" id="importFile" hidden accept=".json" onchange="importJSON(event)">
+        <button class="btn btn-primary" onclick="openStatsModal()"><i class="fa-solid fa-chart-pie"></i> Statistik</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD PROGRESS & QUICK ADD -->
+    <div class="dashboard-grid">
+      <!-- PROGRESS BAR -->
+      <div class="card">
+        <div class="progress-header">
+          <span>Progres Tugas Selesai</span>
+          <span id="progressText">0 dari 0 (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- BULK CLEAR -->
+      <div class="card" style="display: flex; justify-content: space-around; align-items: center;">
+        <button class="btn btn-danger" onclick="clearCompleted()"><i class="fa-solid fa-broom"></i> Hapus Selesai</button>
+        <button class="btn btn-danger" onclick="clearAll()"><i class="fa-solid fa-trash-can"></i> Hapus Semua</button>
+      </div>
+    </div>
+
+    <!-- FORM TAMBAH TUGAS -->
+    <div class="card">
+      <form id="taskForm" onsubmit="handleAddTask(event)" class="form-grid">
+        <input type="text" id="taskTitle" placeholder="Ketik tugas baru di sini..." required>
+        <select id="taskCategory">
+          <option value="Pribadi">Pribadi</option>
+          <option value="Kerja">Kerja</option>
+          <option value="Belajar">Belajar</option>
+        </select>
+        <select id="taskPriority">
+          <option value="low">🟢 Low</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="high">🔴 High</option>
+        </select>
+        <input type="date" id="taskDueDate">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah</button>
+      </form>
+    </div>
+
+    <!-- TOOLBAR & FILTER -->
+    <div class="card toolbar">
+      <!-- SEARCH -->
+      <div style="flex: 1; min-width: 200px;">
+        <input type="text" id="searchInput" placeholder="🔍 Cari tugas..." oninput="renderTasks()" style="width: 100%;">
+      </div>
+
+      <!-- FILTER TABS -->
+      <div class="filter-tabs">
+        <button class="tab-btn active" onclick="setFilterStatus('all', this)">Semua</button>
+        <button class="tab-btn" onclick="setFilterStatus('pending', this)">Aktif</button>
+        <button class="tab-btn" onclick="setFilterStatus('completed', this)">Selesai</button>
+      </div>
+
+      <!-- FILTER KATEGORI & PRIORITAS -->
+      <select id="filterCategory" onchange="renderTasks()">
+        <option value="all">Semua Kategori</option>
+        <option value="Pribadi">Pribadi</option>
+        <option value="Kerja">Kerja</option>
+        <option value="Belajar">Belajar</option>
+      </select>
+
+      <select id="filterPriority" onchange="renderTasks()">
+        <option value="all">Semua Prioritas</option>
+        <option value="high">🔴 High</option>
+        <option value="medium">🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+
+      <!-- SORTING -->
+      <select id="sortBy" onchange="renderTasks()">
+        <option value="newest">Terbaru</option>
+        <option value="oldest">Terlama</option>
+        <option value="az">A - Z</option>
+        <option value="za">Z - A</option>
+      </select>
+    </div>
+
+    <!-- DRAG AND DROP KANBAN BOARD -->
+    <div class="board-grid">
+      <!-- PENDING COLUMN -->
+      <div class="column" id="pendingCol" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, false)">
+        <div class="column-header">
+          <span><i class="fa-solid fa-clock"></i> Belum Selesai</span>
+          <span id="pendingCount" class="badge badge-category">0</span>
+        </div>
+        <div id="pendingList" style="display: flex; flex-direction: column; gap: 12px; min-height: 200px;"></div>
+      </div>
+
+      <!-- COMPLETED COLUMN -->
+      <div class="column" id="completedCol" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, true)">
+        <div class="column-header">
+          <span><i class="fa-solid fa-circle-check"></i> Selesai</span>
+          <span id="completedCount" class="badge badge-category">0</span>
+        </div>
+        <div id="completedList" style="display: flex; flex-direction: column; gap: 12px; min-height: 200px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL STATISTIK -->
+  <div class="modal-overlay" id="statsModal">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>Statistik Tugas</h3>
+        <button class="icon-btn" onclick="closeStatsModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="chart-box">
+        <canvas id="statsChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --- STATE MANAGEMENT ---
+    let state = {
+      tasks: [],
+      filterStatus: 'all',
+      theme: 'light',
+      history: [],
+      redoStack: []
+    };
+
+    let draggedTaskId = null;
+    let chartInstance = null;
+
+    // --- INITIALIZATION ---
+    window.onload = () => {
+      loadState();
+      requestNotificationPermission();
+      checkDeadlines();
+      renderTasks();
+    };
+
+    function saveState(pushToHistory = true) {
+      if (pushToHistory) {
+        state.history.push(JSON.stringify(state.tasks));
+        if (state.history.length > 20) state.history.shift();
+        state.redoStack = [];
+      }
+      localStorage.setItem('oceanTaskState', JSON.stringify({
+        tasks: state.tasks,
+        theme: state.theme
+      }));
+      updateProgress();
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem('oceanTaskState');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state.tasks = parsed.tasks || [];
+        state.theme = parsed.theme || 'light';
+      }
+      applyTheme();
+    }
+
+    // --- UNDO / REDO ---
+    function undo() {
+      if (state.history.length > 0) {
+        state.redoStack.push(JSON.stringify(state.tasks));
+        state.tasks = JSON.parse(state.history.pop());
+        saveState(false);
+        renderTasks();
+      }
+    }
+
+    function redo() {
+      if (state.redoStack.length > 0) {
+        state.history.push(JSON.stringify(state.tasks));
+        state.tasks = JSON.parse(state.redoStack.pop());
+        saveState(false);
+        renderTasks();
+      }
+    }
+
+    // --- THEME ---
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      saveState(false);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const btn = document.getElementById('themeBtn');
+      btn.innerHTML = state.theme === 'light' 
+        ? '<i class="fa-solid fa-moon"></i> Dark' 
+        : '<i class="fa-solid fa-sun"></i> Light';
+    }
+
+    // --- ADD TASK ---
+    function handleAddTask(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('taskTitle');
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const newTask = {
+        id: Date.now().toString(),
+        title,
+        category: document.getElementById('taskCategory').value,
+        priority: document.getElementById('taskPriority').value,
+        dueDate: document.getElementById('taskDueDate').value,
+        completed: false,
+        subtasks: [],
+        createdAt: Date.now()
+      };
+
+      state.tasks.unshift(newTask);
+      saveState();
+      renderTasks();
+      titleInput.value = '';
+    }
+
+    // --- RENDER TASKS ---
+    function renderTasks() {
+      const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+      const catFilter = document.getElementById('filterCategory').value;
+      const prioFilter = document.getElementById('filterPriority').value;
+      const sortBy = document.getElementById('sortBy').value;
+
+      let filtered = state.tasks.filter(t => {
+        const matchesSearch = t.title.toLowerCase().includes(searchQuery);
+        const matchesCat = catFilter === 'all' || t.category === catFilter;
+        const matchesPrio = prioFilter === 'all' || t.priority === prioFilter;
+        const matchesStatus = state.filterStatus === 'all' ? true : 
+                              state.filterStatus === 'completed' ? t.completed : !t.completed;
+        return matchesSearch && matchesCat && matchesPrio && matchesStatus;
+      });
+
+      // SORTING
+      filtered.sort((a, b) => {
+        if (sortBy === 'az') return a.title.localeCompare(b.title);
+        if (sortBy === 'za') return b.title.localeCompare(a.title);
+        if (sortBy === 'oldest') return a.createdAt - b.createdAt;
+        return b.createdAt - a.createdAt; // newest
+      });
+
+      const pendingContainer = document.getElementById('pendingList');
+      const completedContainer = document.getElementById('completedList');
+
+      pendingContainer.innerHTML = '';
+      completedContainer.innerHTML = '';
+
+      let pendingNum = 0;
+      let completedNum = 0;
+
+      filtered.forEach(task => {
+        const card = createTaskCard(task);
+        if (task.completed) {
+          completedContainer.appendChild(card);
+          completedNum++;
+        } else {
+          pendingContainer.appendChild(card);
+          pendingNum++;
+        }
+      });
+
+      document.getElementById('pendingCount').innerText = pendingNum;
+      document.getElementById('completedCount').innerText = completedNum;
+      updateProgress();
+    }
+
+    function createTaskCard(task) {
+      const card = document.createElement('div');
+      card.className = `task-card priority-${task.priority} ${task.completed ? 'completed' : ''}`;
+      card.draggable = true;
+      card.ondragstart = (e) => handleDragStart(e, task.id);
+
+      // Due date text calculation
+      let dueText = '';
+      let isWarning = false;
+      if (task.dueDate) {
+        const diffDays = Math.ceil((new Date(task.dueDate) - new Date()) / (1000 * 60 * 60 * 24));
+        if (diffDays < 0) {
+          dueText = 'Terlewat';
+          isWarning = true;
+        } else if (diffDays === 0) {
+          dueText = 'Hari ini';
+          isWarning = true;
+        } else {
+          dueText = `${diffDays} hari lagi`;
+          if (diffDays <= 2) isWarning = true;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="task-header-content">
+          <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask('${task.id}')">
+          <span class="task-title" ondblclick="editTaskTitle('${task.id}')">${escapeHtml(task.title)}</span>
+        </div>
+
+        <div class="badges">
+          <span class="badge badge-category">${task.category}</span>
+          <span class="badge badge-${task.priority}">${task.priority}</span>
+          ${task.dueDate ? `<span class="due-tag ${isWarning ? 'warning' : ''}"><i class="fa-regular fa-calendar"></i> ${dueText}</span>` : ''}
+        </div>
+
+        <!-- SUBTASKS AREA -->
+        <div class="subtask-box">
+          <div style="display: flex; gap: 6px;">
+            <input type="text" placeholder="+ Sub-tugas" onkeydown="handleAddSubtask(event, '${task.id}')" style="padding: 4px 8px; font-size:0.8rem; flex:1;">
+          </div>
+          ${task.subtasks.map((st, i) => `
+            <div class="subtask-item ${st.completed ? 'done' : ''}">
+              <input type="checkbox" ${st.completed ? 'checked' : ''} onchange="toggleSubtask('${task.id}', ${i})">
+              <span>${escapeHtml(st.title)}</span>
+              <button class="icon-btn" onclick="deleteSubtask('${task.id}', ${i})" style="margin-left:auto;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="task-actions">
+          <button class="icon-btn" onclick="editTaskTitle('${task.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="icon-btn" onclick="deleteTask('${task.id}')"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      `;
+
+      return card;
+    }
+
+    // --- TASK INTERACTIONS ---
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (task) {
+        task.completed = !task.completed;
+        saveState();
+        renderTasks();
+      }
+    }
+
+    function editTaskTitle(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      const newTitle = prompt('Ubah judul tugas:', task.title);
+      if (newTitle && newTitle.trim() !== '') {
+        task.title = newTitle.trim();
+        saveState();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(id) {
+      if (confirm('Yakin ingin menghapus tugas ini?')) {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        saveState();
+        renderTasks();
+      }
+    }
+
+    // --- SUBTASKS ---
+    function handleAddSubtask(e, taskId) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = e.target.value.trim();
+        if (!val) return;
+        const task = state.tasks.find(t => t.id === taskId);
+        if (task) {
+          task.subtasks.push({ title: val, completed: false });
+          saveState();
+          renderTasks();
+        }
+      }
+    }
+
+    function toggleSubtask(taskId, index) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (task && task.subtasks[index]) {
+        task.subtasks[index].completed = !task.subtasks[index].completed;
+        saveState();
+        renderTasks();
+      }
+    }
+
+    function deleteSubtask(taskId, index) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (task) {
+        task.subtasks.splice(index, 1);
+        saveState();
+        renderTasks();
+      }
+    }
+
+    // --- DRAG AND DROP ---
+    function handleDragStart(e, id) {
+      draggedTaskId = id;
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, targetStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const task = state.tasks.find(t => t.id === draggedTaskId);
+      if (task) {
+        task.completed = targetStatus;
+        saveState();
+        renderTasks();
+      }
+    }
+
+    // --- PROGRESS BAR ---
+    function updateProgress() {
+      const total = state.tasks.length;
+      const completed = state.tasks.filter(t => t.completed).length;
+      const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      document.getElementById('progressText').innerText = `${completed} dari ${total} (${percent}%)`;
+      document.getElementById('progressFill').style.width = `${percent}%`;
+    }
+
+    // --- FILTERS & BULK ACTIONS ---
+    function setFilterStatus(status, btn) {
+      state.filterStatus = status;
+      document.querySelectorAll('.filter-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTasks();
+    }
+
+    function clearCompleted() {
+      if (confirm('Hapus semua tugas yang telah selesai?')) {
+        state.tasks = state.tasks.filter(t => !t.completed);
+        saveState();
+        renderTasks();
+      }
+    }
+
+    function clearAll() {
+      if (confirm('HAPUS SEMUA TUGAS? Tindakan ini tidak dapat dibatalkan secara langsung.')) {
+        state.tasks = [];
+        saveState();
+        renderTasks();
+      }
+    }
+
+    // --- EXPORT & IMPORT ---
+    function exportJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.tasks));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `OceanTask_Backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const importedTasks = JSON.parse(event.target.result);
+          if (Array.isArray(importedTasks)) {
+            state.tasks = importedTasks;
+            saveState();
+            renderTasks();
+            alert('Data berhasil diimpor!');
+          }
+        } catch (err) {
+          alert('Format file JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- NOTIFICATIONS ---
+    function requestNotificationPermission() {
+      if ('Notification' in window && Notification.permission !== 'granted') {
+        Notification.requestPermission();
+      }
+    }
+
+    function checkDeadlines() {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        state.tasks.forEach(t => {
+          if (!t.completed && t.dueDate === todayStr) {
+            new Notification('Pengingat OceanTask 🌊', {
+              body: `OI KOCAK ${t.title} UDAH MAU DEADLINE, KERJAIN BEGO NTAR LU KENA MASALAH`,
+              icon: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
+            });
+          }
+        });
+      }
+    }
+
+    // --- CHART & STATS MODAL ---
+    function openStatsModal() {
+      document.getElementById('statsModal').classList.add('active');
+      renderChart();
+    }
+
+    function closeStatsModal() {
+      document.getElementById('statsModal').classList.remove('active');
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('statsChart').getContext('2d');
+      const total = state.tasks.length;
+      const completed = state.tasks.filter(t => t.completed).length;
+      const pending = total - completed;
+
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Selesai', 'Belum Selesai'],
+          datasets: [{
+            data: [completed, pending],
+            backgroundColor: ['#2EC4B6', '#0077B6'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+    }
+
+    // Helper functions
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+      });
+    }
+  </script>
+</body>
+</html>
